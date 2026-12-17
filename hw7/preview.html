@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Поездки жёлтого такси Нью-Йорка · Команда 32</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      --ink: #1d2724;
+      --muted: #54635e;
+      --paper: #f3f5ef;
+      --surface: #fff;
+      --border: #dce5da;
+      --green: #2b775c;
+      --green-dark: #183e31;
+      --green-light: #e5f0e9;
+      --amber: #ebbb54;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    h1, h2, p { margin: 0; }
+    .wrap { max-width: 1152px; margin: auto; padding: 28px clamp(16px, 4vw, 42px) 24px; }
+    .hero {
+      padding: clamp(24px, 6vw, 54px);
+      border-radius: 22px;
+      background: linear-gradient(120deg, #173d30, #255641);
+      color: #fff;
+    }
+    .hero h1 {
+      margin: 0.18em 0;
+      font-size: clamp(1.9rem, 5vw, 3.65rem);
+      line-height: 1.04;
+      letter-spacing: -0.05em;
+      text-wrap: balance;
+    }
+    .eyebrow { color: #f3cb76; font-size: 0.82rem; font-weight: 720; letter-spacing: 0.06em; }
+    .hero p:last-child { color: #edf2eb; font-size: 0.97rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 24px;
+    }
+    .kpi, .panel {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .kpi { padding: 15px clamp(12px, 2.4vw, 22px); }
+    .kpi p:first-child { color: var(--muted); font-size: 0.86rem; }
+    .kpi strong {
+      display: block;
+      margin-top: 2px;
+      font-size: clamp(1.15rem, 3.45vw, 2.3rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      letter-spacing: -0.055em;
+    }
+    .toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .toolbar > span { color: var(--muted); font-size: 0.83rem; }
+    .controls {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 7px 10px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] { background: var(--green-light); color: var(--green-dark); font-weight: 700; }
+    button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .charts { display: grid; grid-template-columns: 1.18fr 1fr; gap: 14px; margin: 10px 0 14px; }
+    .panel { padding: clamp(14px, 3vw, 24px); min-width: 0; }
+    .panel h2 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.025em; }
+    .panel > p { margin-top: 5px; color: var(--muted); font-size: 0.86rem; }
+    .bars { display: grid; gap: 7px; list-style: none; padding: 0; margin: 15px 0 0; }
+    .bars li {
+      display: grid;
+      grid-template-columns: max-content minmax(18px, 1fr) minmax(5ch, max-content);
+      align-items: center;
+      gap: 8px;
+      min-height: 25px;
+    }
+    .bar-label, .value { font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+    .value { text-align: right; white-space: nowrap; }
+    .bar-track { display: block; position: relative; height: 9px; border-radius: 999px; background: var(--green-light); overflow: hidden; }
+    .bar-fill { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+    .vendor-bar {
+      display: flex;
+      height: 12px;
+      margin-top: 17px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--green-light);
+    }
+    .vendor-bar span:first-child { background: var(--green); }
+    .vendor-bar span:last-child { background: var(--amber); }
+    table { width: 100%; border-collapse: collapse; margin-top: 11px; }
+    th, td { padding: 8px 0; border-bottom: 1px solid #e8eee6; text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.75rem; font-weight: 650; }
+    td { font-size: 0.88rem; }
+    tr:last-child td { border-bottom: 0; }
+    .num { padding-left: 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--green); }
+    .dot.amber { background: var(--amber); }
+    .zones .place { display: block; color: var(--muted); font-size: 0.75rem; }
+    .zones td:first-child { padding-right: 8px; }
+    .zones .ranking { width: 32%; padding: 0 14px; }
+    .zones .num:last-child { width: 13%; }
+    .zones .ranking .bar-track { height: 7px; }
+    footer { display: grid; gap: 4px; padding: 15px 1px 0; color: var(--muted); font-size: 0.8rem; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 690px) {
+      .charts { grid-template-columns: 1fr; }
+      .zones .ranking { display: none; }
+      .zones .num:last-child { width: auto; }
+    }
+    @media (max-width: 420px) {
+      .kpis { grid-template-columns: 1fr; gap: 5px; }
+      .kpi { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+      .kpi strong { margin: 0; }
+      .toolbar { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <p class="eyebrow">Команда 32 · ДЗ №7</p>
+      <h1>Поездки жёлтого такси Нью-Йорка</h1>
+      <p>Локальное превью на проверенном срезе из ДЗ №6.</p>
+    </header>
+
+    <section class="kpis" aria-label="Итоги по всему срезу">
+      <article class="kpi"><p>Поездки</p><strong id="trip-total"></strong></article>
+      <article class="kpi"><p>Выручка, USD</p><strong id="revenue-total"></strong></article>
+      <article class="kpi"><p>Средняя дистанция</p><strong id="distance-average"></strong></article>
+    </section>
+
+    <div class="toolbar">
+      <span id="metric-label">Графики по дням и поставщикам</span>
+      <div class="controls" role="group" aria-labelledby="metric-label">
+        <button type="button" data-metric="trips" aria-pressed="true">Поездки</button>
+        <button type="button" data-metric="revenue" aria-pressed="false">Выручка</button>
+      </div>
+    </div>
+    <div class="charts">
+      <section class="panel" aria-labelledby="days-title">
+        <h2 id="days-title">По дням начала поездки</h2>
+        <p>99 986 поездок пришлись на 1–2 января 2024 года.</p>
+        <ul class="bars" id="daily-chart"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="vendors-title">
+        <h2 id="vendors-title">По поставщикам</h2>
+        <p>В выборке два поставщика.</p>
+        <div class="vendor-bar" id="vendor-bar" aria-hidden="true"></div>
+        <table>
+          <caption class="sr-only">Число поездок, выручка и средняя дистанция по поставщикам</caption>
+          <thead>
+            <tr><th scope="col">ID</th><th scope="col" class="num">Поездки</th><th scope="col" class="num">Выручка</th><th scope="col" class="num">Сред. мили</th></tr>
+          </thead>
+          <tbody id="vendor-table"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="panel zones" aria-labelledby="zones-title">
+      <h2 id="zones-title">Топ-10 зон посадки по выручке</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Зона и район</th><th scope="col" class="ranking"><span class="sr-only">Сравнение выручки</span></th><th scope="col" class="num">Поездки</th><th scope="col" class="num">Выручка</th></tr>
+        </thead>
+        <tbody id="zone-table"></tbody>
+      </table>
+    </section>
+    <footer>
+      <p>Источник данных · <code>Timur-ingrzv/DataPlatforms · hw6/instruction.md</code>, агрегаты команды 32 из Apache Cloudberry. Средняя дистанция рассчитана по соответствующим 100 000 строкам NYC TLC.</p>
+      <p>В срезе сохранены 13 поездок с датой вне января 2024 года, 1 586 с отрицательной суммой и одна с некорректным временем окончания.</p>
+    </footer>
+    <noscript><p>Для локальных графиков требуется JavaScript.</p></noscript>
+  </main>
+  <script>
+    const daily = [
+      { day: "2002-12-31", trips: 2, revenue: 0 },
+      { day: "2009-01-01", trips: 1, revenue: 940 },
+      { day: "2023-12-31", trips: 10, revenue: 22462 },
+      { day: "2024-01-01", trips: 70495, revenue: 214272165 },
+      { day: "2024-01-02", trips: 29491, revenue: 86140675 },
+      { day: "2024-01-03", trips: 1, revenue: 1800 }
+    ];
+    const vendors = [
+      { id: 2, trips: 77128, revenue: 235451350, distance: 4.294 },
+      { id: 1, trips: 22872, revenue: 64986692, distance: 3.903 }
+    ];
+    const zones = [
+      { borough: "Queens", zone: "JFK Airport", trips: 8035, revenue: 62041607 },
+      { borough: "Queens", zone: "LaGuardia Airport", trips: 3879, revenue: 23810251 },
+      { borough: "Manhattan", zone: "Midtown Center", trips: 4073, revenue: 10320812 },
+      { borough: "Manhattan", zone: "Penn Station/Madison Sq West", trips: 4302, revenue: 10214293 },
+      { borough: "Manhattan", zone: "Times Sq/Theatre District", trips: 3057, revenue: 9923931 },
+      { borough: "Manhattan", zone: "Midtown East", trips: 3345, revenue: 7959789 },
+      { borough: "Manhattan", zone: "Clinton East", trips: 3104, revenue: 7911028 },
+      { borough: "Manhattan", zone: "East Chelsea", trips: 2768, revenue: 7237009 },
+      { borough: "Manhattan", zone: "Midtown North", trips: 2594, revenue: 7050398 },
+      { borough: "Manhattan", zone: "Murray Hill", trips: 2945, revenue: 6914865 }
+    ];
+    const number = new Intl.NumberFormat("ru-RU");
+    const miles = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+    const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const format = {
+      trips: value => number.format(value),
+      revenue: value => dollars.format(value / 100)
+    };
+
+    const trips = daily.reduce((total, row) => total + row.trips, 0);
+    const revenue = daily.reduce((total, row) => total + row.revenue, 0);
+    const averageDistance = 4.204; // Mean from the matching 100,000-row NYC TLC slice.
+    document.getElementById("trip-total").textContent = format.trips(trips);
+    document.getElementById("revenue-total").textContent = format.revenue(revenue);
+    document.getElementById("distance-average").textContent = miles.format(averageDistance) + " мили";
+
+    function bar(value, max) {
+      const width = value === 0 ? 0 : Math.max(0.6, value / max * 100);
+      return '<span class="bar-track" aria-hidden="true"><span class="bar-fill" style="width:' + width + '%"></span></span>';
+    }
+
+    function renderMetric(metric) {
+      const peak = Math.max(...daily.map(row => row[metric]));
+      document.getElementById("daily-chart").innerHTML = daily.map(row => {
+        const [year, month, day] = row.day.split("-");
+        return '<li><time class="bar-label" datetime="' + row.day + '">' + [day, month, year].join(".") + '</time>' +
+          bar(row[metric], peak) + '<strong class="value">' + format[metric](row[metric]) + '</strong></li>';
+      }).join("");
+      const total = vendors.reduce((sum, row) => sum + row[metric], 0);
+      const shares = vendors.map(row => row[metric] / total * 100);
+      document.getElementById("vendor-bar").innerHTML = shares.map(
+        share => '<span style="width:' + share + '%"></span>'
+      ).join("");
+      for (const button of document.querySelectorAll("button[data-metric]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.metric === metric));
+      }
+    }
+
+    document.getElementById("vendor-table").innerHTML = vendors.map((row, index) =>
+      '<tr><td><span class="' + (index === 0 ? "dot" : "dot amber") + '" aria-hidden="true"></span>' + row.id +
+      '</td><td class="num">' + format.trips(row.trips) + '</td><td class="num">' +
+      format.revenue(row.revenue) + '</td><td class="num">' + miles.format(row.distance) + '</td></tr>'
+    ).join("");
+
+    document.getElementById("zone-table").innerHTML = zones.map(row =>
+      '<tr><td>' + row.zone + '<span class="place">' + row.borough + '</span></td><td class="ranking">' +
+      bar(row.revenue, zones[0].revenue) + '</td><td class="num">' + format.trips(row.trips) +
+      '</td><td class="num">' + format.revenue(row.revenue) + '</td></tr>'
+    ).join("");
+
+    for (const button of document.querySelectorAll("button[data-metric]")) {
+      button.addEventListener("click", () => renderMetric(button.dataset.metric));
+    }
+    renderMetric("trips");
+  </script>
+</body>
+</html>
